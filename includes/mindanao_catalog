@@ -1,0 +1,114 @@
+<?php
+/**
+ * Shared catalog of agricultural products grown in Mindanao.
+ * Used by my-products.php (product selector) and market.php (filter),
+ * so the names always match. To add a product, add it to the list below.
+ */
+
+if (!function_exists('mindanao_catalog')) {
+
+    function mindanao_catalog(): array
+    {
+        return [
+            'Grains & Cereals' => [
+                'Rice', 'Corn', 'Sorghum',
+            ],
+            'Fruits' => [
+                'Banana', 'Lakatan Banana', 'Saba Banana', 'Mango', 'Durian',
+                'Pineapple', 'Coconut', 'Pomelo', 'Mangosteen', 'Lanzones',
+                'Marang', 'Rambutan', 'Papaya', 'Calamansi', 'Watermelon',
+                'Jackfruit', 'Avocado', 'Dragon Fruit',
+            ],
+            'Vegetables' => [
+                'Tomato', 'Eggplant', 'Squash', 'Ampalaya (Bitter Gourd)',
+                'String Beans (Sitaw)', 'Okra', 'Cabbage', 'Carrots', 'Potato',
+                'Pechay', 'Lettuce', 'Bell Pepper', 'Chili Pepper', 'Cucumber',
+                'Cauliflower', 'Onion',
+            ],
+            'Root Crops' => [
+                'Cassava', 'Sweet Potato (Kamote)', 'Gabi (Taro)', 'Ube',
+                'Ginger', 'Turmeric',
+            ],
+            'Cash & Industrial Crops' => [
+                'Cacao', 'Coffee', 'Copra', 'Abaca Fiber', 'Rubber',
+                'Oil Palm', 'Sugarcane', 'Black Pepper',
+            ],
+        ];
+    }
+
+    /** Flat list: product name => category */
+    function mindanao_product_map(): array
+    {
+        $map = [];
+        foreach (mindanao_catalog() as $category => $names) {
+            foreach ($names as $name) {
+                $map[$name] = $category;
+            }
+        }
+        return $map;
+    }
+
+    /** Category of a catalog product (case-insensitive), or null if not in the catalog. */
+    function mindanao_product_category(string $name): ?string
+    {
+        foreach (mindanao_product_map() as $productName => $category) {
+            if (strcasecmp($productName, $name) === 0) {
+                return $category;
+            }
+        }
+        return null;
+    }
+
+    /** Exact catalog spelling of a product name, or null. */
+    function mindanao_product_name(string $name): ?string
+    {
+        foreach (array_keys(mindanao_product_map()) as $productName) {
+            if (strcasecmp($productName, $name) === 0) {
+                return $productName;
+            }
+        }
+        return null;
+    }
+
+    /** Emoji icon per product (used when there is no image in images/products/). */
+    function mindanao_product_icon(string $name): ?string
+    {
+        $icons = [
+            'Rice' => '🌾', 'Corn' => '🌽', 'Sorghum' => '🌾',
+            'Banana' => '🍌', 'Lakatan Banana' => '🍌', 'Saba Banana' => '🍌',
+            'Mango' => '🥭', 'Durian' => '🌵', 'Pineapple' => '🍍', 'Coconut' => '🥥',
+            'Pomelo' => '🍊', 'Mangosteen' => '🍇', 'Lanzones' => '🍈', 'Marang' => '🍈',
+            'Rambutan' => '🍒', 'Papaya' => '🍈', 'Calamansi' => '🍋', 'Watermelon' => '🍉',
+            'Jackfruit' => '🍈', 'Avocado' => '🥑', 'Dragon Fruit' => '🐉',
+            'Tomato' => '🍅', 'Eggplant' => '🍆', 'Squash' => '🎃',
+            'Ampalaya (Bitter Gourd)' => '🥒', 'String Beans (Sitaw)' => '🫛', 'Okra' => '🌿',
+            'Cabbage' => '🥬', 'Carrots' => '🥕', 'Potato' => '🥔', 'Pechay' => '🥬',
+            'Lettuce' => '🥬', 'Bell Pepper' => '🫑', 'Chili Pepper' => '🌶️',
+            'Cucumber' => '🥒', 'Cauliflower' => '🥦', 'Onion' => '🧅',
+            'Cassava' => '🥔', 'Sweet Potato (Kamote)' => '🍠', 'Gabi (Taro)' => '🥔',
+            'Ube' => '🍠', 'Ginger' => '🫚', 'Turmeric' => '🫚',
+            'Cacao' => '🍫', 'Coffee' => '☕', 'Copra' => '🥥', 'Abaca Fiber' => '🌿',
+            'Rubber' => '🌳', 'Oil Palm' => '🌴', 'Sugarcane' => '🎋', 'Black Pepper' => '⚫',
+        ];
+
+        foreach ($icons as $productName => $icon) {
+            if (strcasecmp($productName, $name) === 0) {
+                return $icon;
+            }
+        }
+        return null;
+    }
+
+    function mindanao_locations(): array
+    {
+        return [
+            'Davao City', 'Tagum City', 'Mati City', 'Digos City',
+            'Panabo City', 'Cagayan de Oro', 'Iligan City',
+            'Malaybalay City', 'Valencia City', 'General Santos City',
+            'Koronadal City', 'Kidapawan City', 'Tacurong City',
+            'Butuan City', 'Surigao City', 'Tandag City',
+            'Bislig City', 'Zamboanga City', 'Dipolog City',
+            'Pagadian City', 'Ipil',
+        ];
+    }
+}
