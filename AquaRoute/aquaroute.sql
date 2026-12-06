@@ -1,0 +1,23 @@
+-- Re-importing this file resets the database (safe for a fresh demo).
+DROP DATABASE IF EXISTS aquaroute;
+CREATE DATABASE aquaroute CHARACTER SET utf8mb4;
+USE aquaroute;
+CREATE TABLE users(id INT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(100) NOT NULL,email VARCHAR(120) NOT NULL UNIQUE,phone VARCHAR(20),password VARCHAR(255) NOT NULL,role ENUM('admin','customer','driver') NOT NULL,status ENUM('active','inactive') DEFAULT 'active',created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE addresses(id INT AUTO_INCREMENT PRIMARY KEY,user_id INT NOT NULL,label VARCHAR(50) NOT NULL,address VARCHAR(255) NOT NULL,FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
+CREATE TABLE products(id INT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(80) NOT NULL,type ENUM('refill','new') NOT NULL,price DECIMAL(8,2) NOT NULL,active TINYINT DEFAULT 1);
+CREATE TABLE delivery_schedules(id INT AUTO_INCREMENT PRIMARY KEY,customer_id INT NOT NULL,address_id INT NOT NULL,frequency ENUM('daily','weekly','biweekly') NOT NULL,day_of_week TINYINT DEFAULT 1,delivery_time TIME DEFAULT '09:00:00',qty INT NOT NULL DEFAULT 1,status ENUM('active','paused','cancelled') DEFAULT 'active',skip_next TINYINT DEFAULT 0,last_generated DATE NULL,FOREIGN KEY(customer_id) REFERENCES users(id),FOREIGN KEY(address_id) REFERENCES addresses(id));
+CREATE TABLE orders(id INT AUTO_INCREMENT PRIMARY KEY,customer_id INT NOT NULL,address_id INT NOT NULL,driver_id INT NULL,schedule_id INT NULL,delivery_date DATE NOT NULL,delivery_time TIME DEFAULT '09:00:00',status ENUM('pending','assigned','delivered','failed','cancelled') DEFAULT 'pending',total DECIMAL(10,2) NOT NULL,contacted_at DATETIME NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,UNIQUE KEY uq_sched_date(schedule_id,delivery_date),FOREIGN KEY(customer_id) REFERENCES users(id),FOREIGN KEY(address_id) REFERENCES addresses(id),FOREIGN KEY(driver_id) REFERENCES users(id),FOREIGN KEY(schedule_id) REFERENCES delivery_schedules(id));
+CREATE TABLE order_items(id INT AUTO_INCREMENT PRIMARY KEY,order_id INT NOT NULL,product_id INT NOT NULL,qty INT NOT NULL,final_qty INT NOT NULL,unit_price DECIMAL(8,2) NOT NULL,FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE CASCADE,FOREIGN KEY(product_id) REFERENCES products(id));
+CREATE TABLE deliveries(id INT AUTO_INCREMENT PRIMARY KEY,order_id INT NOT NULL,driver_id INT NOT NULL,status ENUM('delivered','failed') NOT NULL,delivered_qty INT DEFAULT 0,returned_qty INT DEFAULT 0,reason VARCHAR(255) NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(order_id) REFERENCES orders(id),FOREIGN KEY(driver_id) REFERENCES users(id));
+CREATE TABLE gallon_transactions(id INT AUTO_INCREMENT PRIMARY KEY,customer_id INT NOT NULL,order_id INT NOT NULL,type ENUM('delivered','returned') NOT NULL,qty INT NOT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(customer_id) REFERENCES users(id),FOREIGN KEY(order_id) REFERENCES orders(id));
+CREATE TABLE payments(id INT AUTO_INCREMENT PRIMARY KEY,order_id INT NOT NULL UNIQUE,amount DECIMAL(10,2) NOT NULL,method VARCHAR(30) DEFAULT 'cash',status ENUM('unpaid','paid') DEFAULT 'unpaid',paid_at DATETIME NULL,FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE CASCADE);
+CREATE TABLE order_adjustments(id INT AUTO_INCREMENT PRIMARY KEY,order_id INT NOT NULL,added_qty INT NOT NULL,added_by INT NOT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(order_id) REFERENCES orders(id),FOREIGN KEY(added_by) REFERENCES users(id));
+CREATE TABLE login_attempts(id INT AUTO_INCREMENT PRIMARY KEY,email VARCHAR(120) NOT NULL,ip VARCHAR(45) NOT NULL,attempted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,INDEX(email,ip));
+CREATE TABLE sms_log(id INT AUTO_INCREMENT PRIMARY KEY,recipient VARCHAR(30) NOT NULL,message VARCHAR(500) NOT NULL,provider VARCHAR(20) NOT NULL,status ENUM('logged','sent','failed') NOT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+INSERT INTO products(name,type,price) VALUES('Gallon Refill','refill',25.00),('New Gallon Container','new',150.00);
+-- All demo accounts use the password: password
+INSERT INTO users(name,email,phone,password,role) VALUES
+('Admin','admin@aquaroute.test','09170000001','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','admin'),
+('Dan Driver','driver@aquaroute.test','09170000002','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','driver'),
+('Cathy Customer','customer@aquaroute.test','09170000003','$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi','customer');
+INSERT INTO addresses(user_id,label,address) VALUES(3,'Home','123 Sample St., Davao City');
